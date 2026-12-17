@@ -16,7 +16,7 @@ export default function HomePage() {
     <>
       <ConceptBanner />
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-8 pt-3 md:pt-10">
+      <main className="mx-auto max-w-6xl px-4 pb-8 pt-3 md:pb-8 md:pt-10">
         {/* Compact intro so map lands in first viewport on mobile */}
         <div className="space-y-2.5 md:space-y-6">
           <PageIntro />

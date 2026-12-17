@@ -38,7 +38,7 @@ export default function ValueChainSteps({
       <div>
         <h2
           id="value-chain-heading"
-          className="font-heading text-2xl font-semibold text-ink md:text-3xl"
+          className="scroll-mt-24 font-heading text-2xl font-semibold text-ink md:scroll-mt-0 md:text-3xl"
         >
           From fossil fuel to packaging
         </h2>

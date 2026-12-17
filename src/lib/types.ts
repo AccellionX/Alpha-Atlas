@@ -83,7 +83,7 @@ export const CHEMICAL_COLORS: Record<Chemical, string> = {
   LDPE: "#56B4E9",
   PP: "#334878",
   PS: "#D55E00",
-  ABS: "#5E9083",
+  ABS: "#CC79A7",
   "SB Rubber": "#3D2F14",
   Other: "#8B7355",
 };

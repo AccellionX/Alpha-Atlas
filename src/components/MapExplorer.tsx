@@ -22,9 +22,11 @@ export default function MapExplorer() {
   const [viewMode, setViewMode] = useState<"map" | "table">("map");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [gulfZoom, setGulfZoom] = useState(0);
+  const [fitSignal, setFitSignal] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -50,6 +52,14 @@ export default function MapExplorer() {
   }, [filtered, selectedId]);
 
   useEffect(() => {
+    if (!selectedId) return;
+    // Defer so the panel is in the DOM
+    requestAnimationFrame(() => {
+      detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }, [selectedId]);
+
+  useEffect(() => {
     if (!sheetOpen) return;
     closeBtnRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -64,18 +74,27 @@ export default function MapExplorer() {
     };
   }, [sheetOpen]);
 
+  const bumpFit = () => setFitSignal((n) => n + 1);
+
   const setFilter = (key: keyof FilterState, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+    // Fit the map to matching dots when a filter changes (avoids a stale wrong zoom)
+    bumpFit();
   };
 
-  const resetAll = () => setFilters(EMPTY_FILTERS);
+  const resetAll = () => {
+    setFilters(EMPTY_FILTERS);
+    bumpFit();
+  };
 
   const removeTag = (key: keyof FilterState) => {
     setFilters((prev) => ({ ...prev, [key]: "" }));
+    bumpFit();
   };
 
   const onValueChainStep = (chain: ValueChain | "") => {
     setFilters((prev) => ({ ...prev, valueChain: chain }));
+    bumpFit();
   };
 
   const toggleChemicalChip = (chemical: string) => {
@@ -83,6 +102,7 @@ export default function MapExplorer() {
       ...prev,
       chemical: prev.chemical === chemical ? "" : chemical,
     }));
+    bumpFit();
   };
 
   const filterPanel = (
@@ -106,7 +126,10 @@ export default function MapExplorer() {
 
   return (
     <>
-      <section aria-labelledby="map-heading" className="space-y-2.5 md:space-y-4">
+      <section
+        aria-labelledby="map-heading"
+        className="space-y-2.5 pb-20 md:space-y-4 md:pb-0"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="map-heading" className="sr-only">
@@ -237,33 +260,40 @@ export default function MapExplorer() {
                   selectedId={selectedId}
                   onSelect={setSelectedId}
                   zoomToGulf={gulfZoom}
+                  fitSignal={fitSignal}
                 />
               </div>
             )}
             {selected && (
-              <FacilityDetails
-                facility={selected}
-                onClose={() => setSelectedId(null)}
-              />
+              <div ref={detailsRef}>
+                <FacilityDetails
+                  facility={selected}
+                  onClose={() => setSelectedId(null)}
+                />
+              </div>
             )}
           </div>
         ) : (
           <FacilityTable
             facilities={filtered}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={(id) => {
+              setSelectedId(id);
+            }}
           />
         )}
       </section>
 
-      <div className="mt-12">
+      {/* Gap + bottom pad so the fixed Filters bar does not cover the next heading */}
+      <div className="mt-6 pb-36 md:mt-12 md:pb-0">
         <ValueChainSteps
           active={filters.valueChain}
           onSelect={onValueChainStep}
         />
       </div>
 
-      {/* Mobile sticky bar */}
+      {/* Mobile sticky bar — in-flow twin reserves the same height in the scroll layout */}
+      <div className="h-16 md:hidden" aria-hidden="true" />
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 p-2 md:hidden">
         <div className="flex gap-2">
           <button
